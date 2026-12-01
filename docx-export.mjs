@@ -14,7 +14,12 @@ export function zipFiles(files){
  const all=[...chunks,...central,end],result=new Uint8Array(offset+centralLength+end.length);let p=0;for(const c of all){result.set(c,p);p+=c.length;}return result;
 }
 const p=(text,style='Normal')=>`<w:p><w:pPr><w:pStyle w:val="${style}"/></w:pPr><w:r><w:t xml:space="preserve">${xml(text)}</w:t></w:r></w:p>`;
-const table=rows=>`<w:tbl><w:tblPr><w:tblW w:w="9360" w:type="dxa"/><w:tblBorders><w:top w:val="single" w:sz="4" w:color="D9D9D9"/><w:bottom w:val="single" w:sz="4" w:color="D9D9D9"/><w:insideH w:val="single" w:sz="4" w:color="D9D9D9"/></w:tblBorders></w:tblPr>${rows.map((r,i)=>`<w:tr>${r.map(c=>`<w:tc><w:tcPr>${i===0?'<w:shd w:fill="E9EFF3"/>':''}<w:tcW w:w="${Math.floor(9360/r.length)}" w:type="dxa"/></w:tcPr>${p(c)}</w:tc>`).join('')}</w:tr>`).join('')}</w:tbl>`;
+const table=rows=>{
+ const layouts={Expense:[2000,1000,1700,4660],Product:[2700,1300,1800,3560],Competitor:[1700,2800,1100,3760]};
+ const widths=layouts[rows[0][0]]||rows[0].map(()=>Math.floor(9360/rows[0].length));
+ const cell=(value,header)=>`<w:p><w:pPr><w:spacing w:after="60" w:line="220" w:lineRule="auto"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/><w:sz w:val="20"/>${header?'<w:b/>':''}</w:rPr><w:t xml:space="preserve">${xml(value)}</w:t></w:r></w:p>`;
+ return `<w:tbl><w:tblPr><w:tblW w:w="9360" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="70" w:type="dxa"/><w:left w:w="80" w:type="dxa"/><w:bottom w:w="70" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar><w:tblBorders><w:top w:val="single" w:sz="4" w:color="D9D9D9"/><w:bottom w:val="single" w:sz="4" w:color="D9D9D9"/><w:insideH w:val="single" w:sz="4" w:color="D9D9D9"/></w:tblBorders></w:tblPr><w:tblGrid>${widths.map(w=>`<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>${rows.map((r,i)=>`<w:tr><w:trPr>${i===0?'<w:tblHeader/>':''}<w:cantSplit/></w:trPr>${r.map((c,j)=>`<w:tc><w:tcPr><w:tcW w:w="${widths[j]}" w:type="dxa"/>${i===0?'<w:shd w:fill="E9EFF3"/>':''}<w:vAlign w:val="center"/></w:tcPr>${cell(c,i===0)}</w:tc>`).join('')}</w:tr>`).join('')}</w:tbl>`;
+};
 export function decisionSections(s){const f=s.financial,fmt=n=>n===null?'Not attainable / undefined':Number(n).toLocaleString('en-US',{style:'currency',currency:'USD'});return [
  ['Venture Overview',[s.venture.name,s.venture.concept,'Customers: '+s.venture.target,'Value proposition: '+s.venture.value]],
  ['Website Information',['Original repository: '+s.venture.repository,'Original live website: '+s.venture.website]],
