@@ -1,0 +1,12 @@
+{
+  "name": "backsupport-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test model.test.mjs",
+    "dev": "node server.mjs",
+    "preview": "node server.mjs dist"
+  }
+}

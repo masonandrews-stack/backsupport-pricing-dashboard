@@ -1,0 +1,6 @@
+dist/
+node_modules/
+*.log
+BackSupport_Working_Configuration.json
+Pricing_Decision_Data.json
+Pricing_Decision_Report.docx
